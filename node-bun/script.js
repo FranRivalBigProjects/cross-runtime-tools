@@ -1,0 +1,1 @@
+const res=document.getElementById('res');function run(){res.innerText=+node.value>+bun.value?'Node faster':'Bun faster';}

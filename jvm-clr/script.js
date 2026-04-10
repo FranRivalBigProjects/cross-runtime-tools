@@ -1,0 +1,1 @@
+const res=document.getElementById('res');function run(){res.innerText=+jvm.value>+clr.value?'JVM faster':'CLR faster';}

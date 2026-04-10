@@ -1,0 +1,1 @@
+const res=document.getElementById('res');function run(){res.innerText=+php.value>+js.value?'PHP faster':'JS faster';}
