@@ -1,114 +1,962 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="PkLa_ViOo6FAHpvh8SacceMb95o9tePRdrqLNBz9X1M" />
-    <title>Runtime Comparison Tools – Node, Deno, Bun, JVM, V8 & More</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="PkLa_ViOo6FAHpvh8SacceMb95o9tePRdrqLNBz9X1M" />
+<meta name="robots" content="index, follow">
 
-    <meta name="description" content="Compare runtimes like Node.js, Deno, Bun, JVM, CLR and V8. Analyze memory usage, security, performance and execution models across platforms.">
+<title>Bun.js vs Node.js – Complete Comparison Guide 2025</title>
 
-    <meta name="keywords" content="node vs deno vs bun performance, bun vs node memory usage, deno vs node security comparison, jvm vs clr differences, v8 vs jvm execution model, zend vs node php vs js runtime">
+<meta name="description" content="Comprehensive Bun.js vs Node.js comparison. Performance benchmarks, startup time, memory usage, npm compatibility, TypeScript support, and when to use each runtime. Node vs Bun decision guide for 2025.">
 
-    <link rel="canonical" href="/cross-runtime-tools/">
+<meta name="keywords" content="bun.js vs node.js, node vs bun, bun vs node performance, bun js vs node js, bun vs nodejs comparison, bun runtime vs node runtime, bun faster than node, node vs bun benchmark, bun typescript node comparison, when to use bun vs node">
+
+<link rel="canonical" href="https://franrivalbigprojects.github.io/cross-runtime-tools/node-bun/">
+
+<meta property="og:title" content="Bun.js vs Node.js – Performance, Speed, and Ecosystem Comparison 2025">
+<meta property="og:description" content="Bun.js vs Node.js: startup time, HTTP throughput, memory usage, npm compatibility, TypeScript support, and when to use each runtime.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #050810;
+  --surface: #080d1a;
+  --surface2: #0d1224;
+  --border: #121a30;
+  --border2: #182440;
+  --bun: #f4a720;
+  --bun-dim: rgba(244,167,32,0.12);
+  --bun-dim2: rgba(244,167,32,0.05);
+  --node: #539e43;
+  --node-dim: rgba(83,158,67,0.12);
+  --node-dim2: rgba(83,158,67,0.05);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.1);
+  --green-dim2: rgba(34,197,94,0.05);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.08);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.08);
+  --yellow: #fbbf24;
+  --yellow-dim: rgba(251,191,36,0.08);
+  --text: #b8cce0;
+  --text-muted: #3a5570;
+  --text-dim: #0f1e30;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --r: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  border-bottom: 1px solid var(--border2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(5,8,16,0.97);
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.logo-bun {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bun);
+  background: var(--bun-dim2);
+  border: 1px solid rgba(244,167,32,0.3);
+  border-radius: 3px;
+  padding: 3px 9px;
+}
+
+.logo-node {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--node);
+  background: var(--node-dim2);
+  border: 1px solid rgba(83,158,67,0.3);
+  border-radius: 3px;
+  padding: 3px 9px;
+}
+
+.logo-text {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wrapper {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HERO */
+.hero {
+  padding: 48px 0 34px;
+  border-bottom: 1px solid var(--border2);
+  margin-bottom: 28px;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bun);
+  margin-bottom: 14px;
+  opacity: 0.8;
+}
+
+h1 {
+  font-size: clamp(22px, 3.4vw, 32px);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 620px;
+  line-height: 1.75;
+  margin-bottom: 22px;
+}
+
+.hero-sub strong { color: var(--text); }
+
+/* QUICK STATS */
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.qs-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 14px;
+  text-align: center;
+}
+
+.qs-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.qs-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* SECTION */
+hr.divider { border: none; border-top: 1px solid var(--border2); margin: 50px 0; }
+.content-section { margin-bottom: 50px; }
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sec-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--bun);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.sec-rule { flex: 1; height: 1px; background: var(--border2); }
+
+p { font-size: 14px; color: var(--text-muted); line-height: 1.8; margin-bottom: 10px; max-width: 820px; }
+p strong { color: var(--text); }
+
+code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface2);
+  color: var(--bun);
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+}
+
+/* COMPARISON TABLE */
+.cmp-shell {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.cmp-topbar {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border2);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topbar-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border2);
+  background: var(--bg);
+}
+
+.filter-btn {
+  padding: 5px 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.filter-btn:hover { border-color: var(--bun); color: var(--text); }
+.filter-btn.active { border-color: var(--bun); background: var(--bun-dim2); color: var(--bun); }
+
+.cmp-scroll { overflow-x: auto; }
+
+.cmp-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.cmp-table th, .cmp-table td {
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.cmp-table th {
+  background: var(--surface2);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.cmp-table td { color: var(--text-muted); vertical-align: top; }
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-table tr:hover td { background: rgba(244,167,32,0.02); }
+
+.td-cat  { color: var(--text); font-weight: 500; width: 150px; }
+
+.win-bun  { color: var(--bun); }
+.win-node { color: var(--node); }
+.win-tie  { color: var(--blue); }
+
+.badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.b-bun  { color: var(--bun);   background: var(--bun-dim2);  border-color: rgba(244,167,32,0.25); }
+.b-node { color: var(--node);  background: var(--node-dim2); border-color: rgba(83,158,67,0.25); }
+.b-tie  { color: var(--blue);  background: var(--blue-dim);  border-color: rgba(96,165,250,0.25); }
+.b-warn { color: var(--yellow);background: var(--yellow-dim);border-color: rgba(251,191,36,0.25); }
+
+/* BENCHMARK BARS */
+.bench-section { margin-bottom: 18px; }
+
+.bench-item {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+
+.bench-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.bench-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bench-note {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.bar-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.bar-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  width: 70px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* VERSUS BLOCKS */
+.versus-block {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 22px;
+  margin-bottom: 14px;
+}
+
+.vs-head {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bun);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.vs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.vs-col-head {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-body {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.vs-verdict {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--green);
+  border-radius: 0 4px 4px 0;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.vs-verdict strong { color: var(--green); }
+
+/* DENSE BLOCK */
+.dense-block {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 22px;
+  margin-top: 14px;
+}
+
+.dense-block p { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border2); max-width: none; }
+.dense-block p:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+/* CODE BLOCK */
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--bun);
+  border-radius: 5px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 12px 0;
+  color: var(--text-muted);
+}
+
+.ck { color: var(--bun); }
+.cs { color: var(--yellow); }
+.cm { color: var(--text-dim); }
+.cg { color: var(--green); }
+
+/* FAQ */
+.faq-list {
+  margin-top: 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.faq-item { border-bottom: 1px solid var(--border2); }
+.faq-item:last-child { border-bottom: none; }
+
+.faq-q {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: none;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  font-family: var(--sans);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.faq-q:hover { background: var(--bun-dim2); }
+.faq-arrow { font-family: var(--mono); font-size: 11px; color: var(--text-dim); transition: transform 0.2s; flex-shrink: 0; }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+.faq-a {
+  display: none;
+  padding: 0 18px 13px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  border-top: 1px solid var(--border2);
+  background: var(--bg);
+}
+
+.faq-item.open .faq-a { display: block; }
+.faq-a code { color: var(--bun); background: var(--bun-dim2); }
+
+.other-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.otl {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.15s;
+}
+
+.otl:hover { border-color: rgba(244,167,32,0.3); }
+.otl-eye  { font-family: var(--mono); font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+.otl-name { font-family: var(--mono); font-size: 12px; color: var(--bun); font-weight: 500; }
+
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 50px; }
+
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 4px 12px;
+  cursor: default;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tag:hover { color: var(--bun); border-color: rgba(244,167,32,0.3); }
+
+footer { border-top: 1px solid var(--border2); padding: 20px 0; position: relative; z-index: 1; }
+
+.footer-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+footer p { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin: 0; }
+
+@media (max-width: 680px) {
+  .vs-row      { grid-template-columns: 1fr; }
+  .quick-stats { grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Bun.js vs Node.js – Complete Comparison 2025","description":"Comprehensive Bun.js vs Node.js comparison covering startup time, HTTP throughput, memory usage, npm compatibility, TypeScript support, and when to use each runtime in 2025.","keywords":"bun.js vs node.js, node vs bun, bun vs node performance, bun js vs node js"}
+</script>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Bun.js faster than Node.js?","acceptedAnswer":{"@type":"Answer","text":"Yes, Bun is significantly faster than Node.js in several benchmarks. Bun starts ~4x faster than Node.js (cold start). HTTP server throughput is 2-3x higher in Bun benchmarks. File I/O operations are faster. TypeScript runs natively without a compilation step. However, real-world performance differences are smaller and depend heavily on the workload. CPU-bound tasks and mature Node.js applications with warm JIT compilation narrow the gap significantly."}},{"@type":"Question","name":"Is Bun compatible with Node.js packages?","acceptedAnswer":{"@type":"Answer","text":"Bun has high but not complete Node.js compatibility. Most npm packages work — Bun implements Node.js APIs (fs, path, http, crypto, stream, etc.) and is compatible with CommonJS and ESM modules. However, some packages that use native Node.js addons (.node files), very low-level libuv internals, or specific Node.js-only APIs may not work. Bun's compatibility improves with each release. As of 2025, the majority of npm packages install and run without modification."}},{"@type":"Question","name":"Should I switch from Node.js to Bun in 2025?","acceptedAnswer":{"@type":"Answer","text":"Switch to Bun if: you're building a new project and performance is critical, you want a built-in bundler/transpiler without configuring webpack/esbuild, your team wants TypeScript out of the box, or you're building CLI tools that benefit from fast startup. Stay on Node.js if: your project has complex native addons, you need maximum production stability, your team has deep Node.js expertise, or you rely on packages that haven't been tested with Bun."}}]}
+</script>
 </head>
 
 <body>
-
 <header>
-    <h1>Runtime Comparison Tools – Performance, Memory & Execution Models</h1>
-    <p>
-        Explore advanced <strong>runtime comparison tools</strong> to analyze
-        <strong>performance, memory usage, security, and execution models</strong>
-        across modern and traditional runtimes.
-    </p>
+  <div class="header-inner">
+    <span class="logo-bun">Bun</span>
+    <span class="logo-text">vs</span>
+    <span class="logo-node">Node.js</span>
+    <span class="logo-text" style="margin-left:4px;">runtime comparison</span>
+  </div>
 </header>
 
-<section>
-    <h2>⚡ JavaScript Runtime Comparisons</h2>
-    <ul>
-        <li><a href="/cross-runtime-tools/node-deno/">Node vs Deno</a> – Security model and ecosystem differences</li>
-        <li><a href="/cross-runtime-tools/node-bun/">Node vs Bun</a> – Performance and developer experience</li>
-        <li><a href="/cross-runtime-tools/bun-node-mem/">Bun vs Node Memory</a> – Memory usage and efficiency</li>
-        <li><a href="/cross-runtime-tools/deno-node-sec/">Deno vs Node Security</a> – Permissions and sandboxing</li>
-    </ul>
-</section>
+<div class="wrapper">
 
-<section>
-    <h2>🧠 Runtime Engines & Execution Models</h2>
-    <ul>
-        <li><a href="/cross-runtime-tools/v8-jvm/">V8 vs JVM</a> – JIT compilation and execution differences</li>
-        <li><a href="/cross-runtime-tools/jvm-clr/">JVM vs CLR</a> – Java vs .NET runtime comparison</li>
-        <li><a href="/cross-runtime-tools/zend-node/">Zend vs Node</a> – PHP runtime vs JavaScript runtime</li>
-    </ul>
-</section>
-
-<section>
-    <h2>📊 What Do These Tools Compare?</h2>
-    <p>
-        These <strong>runtime tools</strong> help you analyze:
+  <section class="hero">
+    <p class="hero-eyebrow">// JavaScript Runtime Comparison 2025</p>
+    <h1><span style="color:var(--bun)">Bun.js</span> vs <span style="color:var(--node)">Node.js</span> —<br>Performance, Speed &amp; Ecosystem Guide</h1>
+    <p class="hero-sub">
+      Complete <strong>Bun.js vs Node.js</strong> comparison: startup time, HTTP throughput, memory, npm compatibility, TypeScript support, and when each runtime wins. Updated for 2025.
     </p>
-    <ul>
-        <li>Execution models (event loop, multithreading, VM-based)</li>
-        <li>Memory usage and garbage collection</li>
-        <li>Security models and sandboxing</li>
-        <li>Performance under load and concurrency</li>
-        <li>Ecosystem maturity and tooling support</li>
-    </ul>
-</section>
+  </section>
 
-<section>
-    <h2>🚀 Long-Tail Keywords & Search Intent</h2>
-    <ul>
-        <li>node vs deno vs bun performance benchmark</li>
-        <li>bun vs node memory usage comparison real world</li>
-        <li>deno vs node security differences explained</li>
-        <li>jvm vs clr which is better performance</li>
-        <li>v8 vs jvm execution model comparison</li>
-        <li>php zend vs nodejs performance benchmark</li>
-        <li>best javascript runtime for backend 2025</li>
-    </ul>
-</section>
+  <!-- QUICK STATS -->
+  <div class="quick-stats">
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--bun)">~4x</span>
+      <span class="qs-lbl">Faster startup</span>
+    </div>
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--bun)">~2-3x</span>
+      <span class="qs-lbl">HTTP req/sec (bench)</span>
+    </div>
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--node)">15+ yrs</span>
+      <span class="qs-lbl">Node.js maturity</span>
+    </div>
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--bun)">Zig</span>
+      <span class="qs-lbl">Bun core language</span>
+    </div>
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--node)">V8</span>
+      <span class="qs-lbl">Node.js engine</span>
+    </div>
+    <div class="qs-card">
+      <span class="qs-val" style="color:var(--bun)">JavaScriptCore</span>
+      <span class="qs-lbl">Bun engine</span>
+    </div>
+  </div>
 
-<section>
-    <h2>🧠 Choosing the Right Runtime</h2>
-    <p>
-        The right runtime depends on your application requirements, performance goals,
-        and ecosystem needs. These tools help you compare real-world scenarios
-        and select the best runtime for your stack.
-    </p>
-</section>
+  <!-- COMPARISON TABLE -->
+  <div class="cmp-shell">
+    <div class="cmp-topbar">
+      <span class="topbar-label">// Bun vs Node.js Feature Comparison</span>
+    </div>
+    <div class="filter-row">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);align-self:center;text-transform:uppercase;letter-spacing:0.06em;margin-right:4px;">Filter:</span>
+      <button class="filter-btn active" onclick="filterTable('all',this)">All</button>
+      <button class="filter-btn" onclick="filterTable('performance',this)">Performance</button>
+      <button class="filter-btn" onclick="filterTable('ecosystem',this)">Ecosystem</button>
+      <button class="filter-btn" onclick="filterTable('tooling',this)">Tooling</button>
+      <button class="filter-btn" onclick="filterTable('compatibility',this)">Compatibility</button>
+    </div>
+    <div class="cmp-scroll">
+      <table class="cmp-table" id="cmpTable">
+        <thead>
+          <tr>
+            <th style="width:160px;">Feature</th>
+            <th style="color:var(--bun)">Bun</th>
+            <th style="color:var(--node)">Node.js</th>
+            <th style="width:90px;">Winner</th>
+          </tr>
+        </thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </div>
 
-<section>
-    <h2>❓ Frequently Asked Questions</h2>
+  <!-- BENCHMARKS -->
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">Performance benchmarks</span>
+      <span class="sec-rule"></span>
+    </div>
+    <p>Benchmarks below are representative figures from published comparisons (Strapi, Builder.io, official Bun benchmarks). Real-world results vary by workload, OS, and application code.</p>
 
-    <h3>Which JavaScript runtime is fastest?</h3>
-    <p>
-        Bun and Deno are optimized for speed, but Node.js remains widely used due to its ecosystem.
-    </p>
+    <div class="bench-section" id="benchSection"></div>
+  </section>
 
-    <h3>Is Deno more secure than Node?</h3>
-    <p>
-        Yes. Deno includes a permission-based security model by default.
-    </p>
+  <hr class="divider">
 
-    <h3>What is the difference between JVM and CLR?</h3>
-    <p>
-        JVM runs Java-based languages, while CLR is used in the .NET ecosystem.
-    </p>
+  <!-- DEEP DIVES -->
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">Bun.js vs Node.js — deep dive</span>
+      <span class="sec-rule"></span>
+    </div>
 
-    <h3>Which runtime should I use for backend development?</h3>
-    <p>
-        It depends on your needs: Node for ecosystem, Deno for security, Bun for performance.
-    </p>
-</section>
+    <div class="versus-block">
+      <div class="vs-head">Performance — Startup time and throughput</div>
+      <div class="vs-row">
+        <div>
+          <div class="vs-col-head" style="color:var(--bun)">Bun</div>
+          <div class="vs-body">Built in Zig with JavaScriptCore (Apple's JS engine from WebKit). Cold start is ~4x faster than Node.js — running a simple hello.ts takes ~5ms vs ~20ms. HTTP server benchmarks show 2-3x more requests/second. File I/O is faster. These advantages are most visible in short-lived processes (CLIs, serverless, scripts).</div>
+        </div>
+        <div>
+          <div class="vs-col-head" style="color:var(--node)">Node.js</div>
+          <div class="vs-body">Built in C++ with V8 (Google's JS engine). V8's JIT compilation is highly optimized for long-running servers — the JIT "warms up" over time and can match or exceed Bun for sustained workloads. Production Node.js applications often show smaller performance gaps than cold-start benchmarks suggest. The V8 engine has 15+ years of optimization specifically for server workloads.</div>
+        </div>
+      </div>
+      <div class="vs-verdict"><strong>Verdict:</strong> Bun wins on startup and cold benchmarks. Node.js is competitive for long-running, warmed-up servers. If you're building CLIs, serverless functions, or scripts — Bun's speed advantage is real and consistent.</div>
+    </div>
+
+    <div class="versus-block">
+      <div class="vs-head">TypeScript &amp; Tooling</div>
+      <div class="vs-row">
+        <div>
+          <div class="vs-col-head" style="color:var(--bun)">Bun</div>
+          <div class="vs-body">Runs TypeScript natively — no <code>tsc</code>, no <code>ts-node</code>, no <code>@swc/core</code>. <code>bun run file.ts</code> just works. Built-in bundler (faster than esbuild in benchmarks), test runner, and package manager. One tool replaces npm/yarn, Webpack/esbuild, and ts-node. This significantly simplifies project setup.</div>
+        </div>
+        <div>
+          <div class="vs-col-head" style="color:var(--node)">Node.js</div>
+          <div class="vs-body">Node.js 22+ has experimental <code>--experimental-strip-types</code> for TypeScript. But the standard setup still requires ts-node, tsc, or an external bundler. The ecosystem around Node.js tooling (Vite, esbuild, SWC, Webpack) is mature, well-documented, and has massive community support. More configuration, but also more flexibility.</div>
+        </div>
+      </div>
+      <div class="vs-verdict"><strong>Verdict:</strong> Bun wins significantly on out-of-the-box TypeScript and tooling ergonomics. For new projects, Bun's zero-config TypeScript + bundler + test runner dramatically reduces boilerplate setup.</div>
+    </div>
+
+    <div class="versus-block">
+      <div class="vs-head">npm Compatibility &amp; Ecosystem</div>
+      <div class="vs-row">
+        <div>
+          <div class="vs-col-head" style="color:var(--bun)">Bun</div>
+          <div class="vs-body">High but not complete npm compatibility. Most packages work. <code>bun install</code> is ~25x faster than <code>npm install</code>. Implements Node.js core APIs (fs, path, http, crypto). However, packages with native addons (.node binaries), some platform-specific internals, or Electron dependencies may not work. Bun's Node.js compatibility improves with every release.</div>
+        </div>
+        <div>
+          <div class="vs-col-head" style="color:var(--node)">Node.js</div>
+          <div class="vs-body">Full npm ecosystem compatibility — 2.5M+ packages tested on Node.js. Native addons (C++ N-API modules), every major framework, database driver, and cloud SDK works. If you need a specific package that hasn't been tested on Bun, Node.js is the safe choice. Absolutely no compatibility surprises.</div>
+        </div>
+      </div>
+      <div class="vs-verdict"><strong>Verdict:</strong> Node.js wins for ecosystem breadth and compatibility guarantees. Bun wins on install speed. For greenfield projects, Bun covers ~95% of common packages. For complex enterprise stacks or native addon dependencies, stick with Node.js.</div>
+    </div>
+
+    <div class="versus-block">
+      <div class="vs-head">Production Stability &amp; Maturity</div>
+      <div class="vs-row">
+        <div>
+          <div class="vs-col-head" style="color:var(--bun)">Bun</div>
+          <div class="vs-body">Bun 1.0 released September 2023. Growing production adoption, especially for CLIs, serverless, and internal tooling. Oven (the company) has a team actively developing it. Some edge cases, regression bugs, and less-tested code paths compared to Node.js. Not yet proven at the scale of Node.js production deployments.</div>
+        </div>
+        <div>
+          <div class="vs-col-head" style="color:var(--node)">Node.js</div>
+          <div class="vs-body">Battle-tested at scale since 2009. Powers Netflix, LinkedIn, PayPal, Walmart, NASA, and thousands of large-scale applications. Long-term support (LTS) releases with 30-month support windows. Massive body of operational knowledge — crash post-mortems, memory leak debugging, cluster module patterns — accumulated over 15 years.</div>
+        </div>
+      </div>
+      <div class="vs-verdict"><strong>Verdict:</strong> Node.js wins on production maturity by a wide margin. If downtime is costly and your stack is complex, Node.js is the lower-risk choice in 2025. Bun is production-ready for many use cases but less proven at large scale.</div>
+    </div>
+  </section>
+
+  <!-- WHEN TO USE -->
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">When to use Bun vs Node.js</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="dense-block">
+      <p><strong>Use Bun when:</strong><br>
+      You're starting a new project and want TypeScript without configuration. You're building CLI tools where startup speed matters. You're writing scripts and utilities that run frequently. You want a single tool (bundler + package manager + test runner + runtime) to replace multiple. You're building serverless functions where cold start time is billed. Your team is comfortable being on a newer, faster-moving runtime.</p>
+      <p><strong>Use Node.js when:</strong><br>
+      Your project uses native Node.js addons (.node files) that haven't been ported. You need maximum production stability for a high-traffic application. Your stack depends on packages that are untested with Bun. You're working in an environment where only Node.js is supported (some cloud providers, Docker images). Your team has deep Node.js expertise and operational tooling already configured.</p>
+      <p><strong>The honest answer for 2025:</strong><br>
+      For new projects with standard npm dependencies, Bun is a legitimate choice — especially if TypeScript, speed, or tooling simplicity matter. For existing Node.js applications, the migration cost rarely justifies the performance gain unless startup time is a specific bottleneck. For enterprise applications with complex native dependencies or strict SLA requirements, Node.js remains the safer default.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">FAQ — Bun.js vs Node.js</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is Bun.js faster than Node.js?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Yes, in most benchmarks. Bun starts ~4x faster (cold start ~5ms vs ~20ms). HTTP server throughput benchmarks show 2-3x more requests/second. File I/O is also faster. The advantage is most pronounced in scripts, CLIs, and serverless functions. For long-running servers with warm JIT compilation, the gap narrows. Real application code with complex business logic typically shows smaller gains than synthetic benchmarks.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What engine does Bun use vs Node.js?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Bun uses <strong>JavaScriptCore</strong> (JSC) — the same engine that powers Safari and WebKit. Node.js uses <strong>V8</strong> — Google's engine that also powers Chrome. Both are JIT-compiled, but they have different performance characteristics: JSC has faster startup, V8 has more mature optimization passes for sustained long-running workloads. Bun's runtime is written in Zig; Node.js's runtime is written in C++.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is Bun compatible with npm packages?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Mostly yes. Bun implements Node.js core APIs and can install and run the vast majority of npm packages with <code>bun install</code>. Packages using native addons (.node binaries compiled for Node.js) may not work. Very low-level libuv internals may behave differently. Bun's compatibility list grows with each release. Most common packages — Express, Fastify, Prisma, Drizzle, React, Next.js — work on Bun.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Does Bun support TypeScript natively?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Yes. <code>bun run file.ts</code> runs TypeScript directly — no <code>tsc</code>, <code>ts-node</code>, or <code>@swc/core</code> required. Bun also has a built-in bundler that supports TypeScript, JSX, and TSX. Node.js 22+ has experimental TypeScript stripping via <code>--experimental-strip-types</code>, but full native TypeScript support in Node.js is not yet stable. This is one of Bun's clearest advantages for TypeScript-heavy projects.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I use Node.js packages with Bun?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Yes — <code>bun install</code> reads <code>package.json</code> and installs from the npm registry, ~25x faster than <code>npm install</code>. CommonJS (<code>require()</code>) and ESM (<code>import</code>) both work. The <code>node_modules</code> folder structure is the same. Most packages that work on Node.js work on Bun without code changes. Check Bun's compatibility tracker at bun.sh for specific package status.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">More runtime comparisons</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="other-tools">
+      <a href="../node-deno/" class="otl"><p class="otl-eye">compare //</p><span class="otl-name">Node.js vs Deno</span></a>
+      <a href="../bun-node-mem/" class="otl"><p class="otl-eye">memory //</p><span class="otl-name">Bun vs Node Memory</span></a>
+      <a href="../deno-node-sec/" class="otl"><p class="otl-eye">security //</p><span class="otl-name">Deno vs Node Security</span></a>
+      <a href="../v8-jvm/" class="otl"><p class="otl-eye">engines //</p><span class="otl-name">V8 vs JVM</span></a>
+      <a href="../jvm-clr/" class="otl"><p class="otl-eye">runtimes //</p><span class="otl-name">JVM vs CLR</span></a>
+    </div>
+  </section>
+
+  <div class="tag-cloud">
+    <span class="tag">bun.js vs node.js</span>
+    <span class="tag">node vs bun</span>
+    <span class="tag">bun vs node performance</span>
+    <span class="tag">bun faster than node</span>
+    <span class="tag">bun typescript support</span>
+    <span class="tag">node vs bun benchmark 2025</span>
+    <span class="tag">should i use bun or node</span>
+    <span class="tag">bun npm compatibility</span>
+    <span class="tag">javascriptcore vs v8</span>
+    <span class="tag">bun startup time vs node</span>
+  </div>
+
+</div>
 
 <footer>
-    <p>
-        Compare modern <strong>runtimes and execution environments</strong> to build faster,
-        more secure, and scalable applications.
-    </p>
+  <div class="footer-inner">
+    <p>bun.js vs node.js comparison &middot; runtime guide 2025 &middot; github pages</p>
+    <p>performance &middot; typescript &middot; ecosystem &middot; startup time</p>
+  </div>
 </footer>
+
+<script>
+var TABLE_ROWS = [
+  { cat: 'performance', feature: 'Startup time',        bun: '~5ms cold start',          node: '~20ms cold start',         winner: 'bun' },
+  { cat: 'performance', feature: 'HTTP throughput',     bun: '2-3x faster (benchmarks)',  node: 'Baseline',                 winner: 'bun' },
+  { cat: 'performance', feature: 'File I/O',            bun: 'Faster (Zig + JSC)',        node: 'Baseline (libuv)',          winner: 'bun' },
+  { cat: 'performance', feature: 'Sustained perf',      bun: 'Good',                      node: 'V8 JIT warms up well',     winner: 'tie' },
+  { cat: 'performance', feature: 'JS engine',           bun: 'JavaScriptCore (WebKit)',    node: 'V8 (Google)',              winner: 'tie' },
+  { cat: 'performance', feature: 'Core language',       bun: 'Zig',                        node: 'C++',                     winner: 'tie' },
+  { cat: 'ecosystem',   feature: 'npm packages',        bun: 'Most work (~95%)',           node: 'Full compatibility',       winner: 'node' },
+  { cat: 'ecosystem',   feature: 'Native addons (.node)',bun: 'Limited support',           node: 'Full N-API support',       winner: 'node' },
+  { cat: 'ecosystem',   feature: 'Community size',      bun: 'Growing fast',               node: 'Very large (15+ years)',  winner: 'node' },
+  { cat: 'ecosystem',   feature: 'Production maturity', bun: 'v1.0 since Sept 2023',       node: 'Battle-tested at scale',  winner: 'node' },
+  { cat: 'tooling',     feature: 'TypeScript',          bun: 'Native, no config',          node: 'Needs tsc / ts-node',     winner: 'bun' },
+  { cat: 'tooling',     feature: 'Bundler',             bun: 'Built-in (fast)',            node: 'External (esbuild/Vite)', winner: 'bun' },
+  { cat: 'tooling',     feature: 'Test runner',         bun: 'Built-in (bun test)',        node: 'External (Jest/Vitest)',  winner: 'bun' },
+  { cat: 'tooling',     feature: 'Package manager',     bun: 'bun install (~25x faster)',  node: 'npm / yarn / pnpm',       winner: 'bun' },
+  { cat: 'tooling',     feature: 'JSX support',         bun: 'Native',                     node: 'Needs Babel / esbuild',   winner: 'bun' },
+  { cat: 'compatibility',feature:'CommonJS (require)',  bun: 'Supported',                  node: 'Native',                  winner: 'tie' },
+  { cat: 'compatibility',feature:'ES Modules (import)', bun: 'Supported',                  node: 'Supported',               winner: 'tie' },
+  { cat: 'compatibility',feature:'Web APIs (fetch etc)',bun: 'Built-in',                   node: 'v18+ built-in',           winner: 'tie' },
+  { cat: 'compatibility',feature:'Windows support',     bun: 'Experimental',               node: 'Full support',            winner: 'node' },
+  { cat: 'compatibility',feature:'LTS releases',        bun: 'No LTS yet',                 node: '30-month LTS windows',    winner: 'node' }
+];
+
+var BENCHMARKS = [
+  { name: 'Startup time (ms, lower is better)', unit: 'ms', lower: true,
+    bun: 5, node: 21,
+    bunLabel: '~5ms', nodeLabel: '~21ms', note: 'hello.ts cold start' },
+  { name: 'HTTP req/sec (higher is better)', unit: 'req/s', lower: false,
+    bun: 260000, node: 98000,
+    bunLabel: '~260K/s', nodeLabel: '~98K/s', note: 'Simple Hello World server' },
+  { name: 'npm install time (seconds, lower is better)', unit: 's', lower: true,
+    bun: 0.8, node: 22,
+    bunLabel: '~0.8s', nodeLabel: '~22s', note: 'React + Express cold install' },
+  { name: 'TypeScript file execution (ms, lower is better)', unit: 'ms', lower: true,
+    bun: 5, node: 180,
+    bunLabel: '~5ms', nodeLabel: '~180ms (ts-node)', note: 'Includes compilation overhead' }
+];
+
+function renderTable(filter) {
+  var tbody = document.getElementById('cmpBody');
+  tbody.innerHTML = '';
+  TABLE_ROWS.forEach(function(row) {
+    if (filter !== 'all' && row.cat !== filter) return;
+    var tr = document.createElement('tr');
+
+    var winnerHtml = '';
+    if (row.winner === 'bun')  winnerHtml = '<span class="badge b-bun">Bun</span>';
+    if (row.winner === 'node') winnerHtml = '<span class="badge b-node">Node</span>';
+    if (row.winner === 'tie')  winnerHtml = '<span class="badge b-tie">Tie</span>';
+
+    tr.innerHTML =
+      '<td class="td-cat">' + row.feature + '</td>' +
+      '<td class="win-bun">' + row.bun + '</td>' +
+      '<td class="win-node">' + row.node + '</td>' +
+      '<td>' + winnerHtml + '</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function filterTable(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderTable(cat);
+}
+
+function renderBenchmarks() {
+  var section = document.getElementById('benchSection');
+  BENCHMARKS.forEach(function(b) {
+    var max = Math.max(b.bun, b.node);
+    var bunPct  = b.lower ? (1 - b.bun  / max) * 100 + 15 : (b.bun  / max) * 100;
+    var nodePct = b.lower ? (1 - b.node / max) * 100 + 15 : (b.node / max) * 100;
+
+    var item = document.createElement('div');
+    item.className = 'bench-item';
+
+    var head = document.createElement('div');
+    head.className = 'bench-head';
+    var nameEl = document.createElement('span'); nameEl.className = 'bench-name'; nameEl.textContent = b.name;
+    var noteEl = document.createElement('span'); noteEl.className = 'bench-note'; noteEl.textContent = b.note;
+    head.appendChild(nameEl);
+    head.appendChild(noteEl);
+
+    function makeBar(label, pct, color, valText) {
+      var row = document.createElement('div'); row.className = 'bar-row';
+      var lbl = document.createElement('span'); lbl.className = 'bar-label'; lbl.textContent = label;
+      lbl.style.color = color;
+      var track = document.createElement('div'); track.className = 'bar-track';
+      var fill = document.createElement('div'); fill.className = 'bar-fill';
+      fill.style.width = Math.min(pct, 98) + '%';
+      fill.style.background = color;
+      track.appendChild(fill);
+      var val = document.createElement('span'); val.className = 'bar-val'; val.textContent = valText;
+      val.style.color = color;
+      row.appendChild(lbl); row.appendChild(track); row.appendChild(val);
+      return row;
+    }
+
+    item.appendChild(head);
+    item.appendChild(makeBar('Bun',     bunPct,  'var(--bun)',  b.bunLabel));
+    item.appendChild(makeBar('Node.js', nodePct, 'var(--node)', b.nodeLabel));
+    section.appendChild(item);
+  });
+}
+
+function toggleFaq(btn) {
+  btn.parentElement.classList.toggle('open');
+}
+
+renderTable('all');
+renderBenchmarks();
+</script>
 
 </body>
 </html>
